@@ -8,6 +8,7 @@ ENTRY
     author
     booktitle
     chapter
+    country
     edition
     editor
     howpublished
@@ -24,6 +25,7 @@ ENTRY
     school
     series
     title
+    translator
     type
     volume
     year
@@ -453,6 +455,14 @@ FUNCTION {format.btitle}
 { title %emphasize
 }
 
+FUNCTION {format.translated.btitle}
+{ format.title
+  duplicate$ empty$ translator empty$ or
+    'skip$
+    { "(" * translator format.names * ")" * }
+  if$
+}
+
 FUNCTION {tie.or.space.connect}
 { duplicate$ text.length$ #3 <
     { "~" }
@@ -554,6 +564,18 @@ FUNCTION {format.pages}
   if$
 }
 
+FUNCTION {format.proceedings.year.pages}
+{ year field.or.null
+  pages empty$
+    'skip$
+    { duplicate$ empty$
+        { pop$ pages n.dashify }
+        { ":" * pages n.dashify * }
+      if$
+    }
+  if$
+}
+
 FUNCTION {format.vol.num.pages}
 { volume field.or.null
   number empty$
@@ -648,12 +670,12 @@ FUNCTION {format.tr.number}
 
 FUNCTION {format.sd.number}
 { type empty$
-    { "" }
-    'type
-  if$
-  number empty$
-    { "t" change.case$ }
-    { number tie.or.space.connect }
+    { number field.or.null }
+    { number empty$
+        { type "t" change.case$ }
+        { type number tie.or.space.connect }
+      if$
+    }
   if$
 }
 
@@ -803,7 +825,7 @@ FUNCTION {book}
     }
   if$
   new.block
-  format.btitle title output.check
+  format.translated.btitle "title" output.check
   %format.btitle "title" output.check
   crossref missing$
     { format.bvolume output
@@ -878,7 +900,7 @@ FUNCTION {inbook}
     }
   if$
   new.block
-  format.btitle title output.check
+  format.translated.btitle "title" output.check
   %format.btitle "title" output.check
   crossref missing$
     { format.bvolume output
@@ -944,26 +966,9 @@ FUNCTION {inproceedings}
     { format.in.ed.booktitle "booktitle" output.noperiodcheck
       format.bvolume output
       %format.number.series output
-      %format.pages output
-      address empty$
-    { organization publisher new.sentence.checkb
       organization output
-      publisher output
-      %format.date "year" output.check
-      year output
-    }
-    { address output.nonnull
-      %format.address.publisher output
-      %format.date "year" output.check
-      year output
-      new.sentence
-      organization output
-      %publisher output
-    }
-      if$
-      new.block
-      format.pages output
-      %remove.dots
+      format.address.publisher output
+      format.proceedings.year.pages output
     }
     { format.incoll.inproc.crossref output.nonnull
       format.pages output
@@ -1145,11 +1150,30 @@ FUNCTION {unpublished}
   fin.entry
 }
 
+FUNCTION {patent}
+{ output.bibitem
+  format.authors output
+  new.block
+  format.title output
+  country output
+  type output
+  number output
+  format.date output
+  new.block
+  howpublished output
+  format.url output
+  new.block
+  note output
+  fin.entry
+}
+
 FUNCTION {standard}
 { output.bibitem
   format.authors "author" output.check
-  format.sd.number output.nonnull
-  format.title title output.check
+  format.sd.number output
+  format.title "title" output.check
+  format.address.publisher output
+  format.date output
   note output
   fin.entry
 }
