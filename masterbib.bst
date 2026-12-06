@@ -106,14 +106,18 @@ FUNCTION {output.nonperiod}
 }
 
 FUNCTION {output.year}
-{ 't :=
-  number empty$
-  volume empty$
-  and
-    { add.period$ write$ }
-    { ", " * write$ }
+{ duplicate$ empty$
+    'pop$
+    { 't :=
+      number empty$
+      volume empty$
+      and
+        { add.period$ write$ }
+        { ", " * write$ }
+      if$
+      t
+    }
   if$
-  t
 }
 
 STRINGS {z}
@@ -205,9 +209,8 @@ FUNCTION {output.bibitem}
 FUNCTION {fin.entry}
 { duplicate$ empty$
     'pop$
-    'write$
+    { add.period$ write$ }
   if$
-  "." write$
   newline$
 %  "\thudot" write$
 %  newline$
@@ -929,7 +932,7 @@ FUNCTION {incollection}
 { output.bibitem
   format.authors "author" output.check
   new.block
-  format.title ". " * title output.check
+  format.title "title" output.check
   %format.title "title" output.check
   new.block
   crossref missing$
@@ -959,7 +962,7 @@ FUNCTION {inproceedings}
 { output.bibitem
   format.authors "author" output.check
   new.block
-  format.title ". " * title output.check
+  format.title add.period$ "title" output.check
   %format.title "title" output.check
   new.block
   crossref missing$
