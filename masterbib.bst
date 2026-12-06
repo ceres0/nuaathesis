@@ -345,26 +345,12 @@ FUNCTION {format.names}
                 { pop$ }
               if$
               t "others" =
-                {
-                  lang empty$
+                { lang field.or.null "zh" =
+                    { ", " * bbl.cn.etal * }
                     { ", " * bbl.etal * }
-                    { lang "zh" =
-                       { ", " * bbl.cn.etal * }
-                       'skip$
-                      if$
-                    }
                   if$
                 }
-                {
-                  lang empty$
-                    { ", " * t * }
-                    { lang "zh" =
-                       { ", " * t * }
-                       'skip$
-                     if$
-                    }
-                  if$
-                }
+                { ", " * t * }
               if$
             }
           if$
